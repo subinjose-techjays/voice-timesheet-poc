@@ -2,4 +2,4 @@
 
 | Slug | Status | Owner | Description |
 |------|--------|-------|-------------|
-| voice-timesheet-poc | Draft | - | Voice-first timesheet entry for maintenance technicians |
+| voice-timesheet-poc | In Progress | - | Voice-first timesheet entry for maintenance technicians |
