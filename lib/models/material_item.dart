@@ -1,6 +1,16 @@
-class MaterialItem {
+import 'package:hive/hive.dart';
+
+part 'material_item.g.dart';
+
+@HiveType(typeId: 0)
+class MaterialItem extends HiveObject {
+  @HiveField(0)
   String item;
+
+  @HiveField(1)
   double? cost;
+
+  @HiveField(2)
   String? vendor;
 
   MaterialItem({required this.item, this.cost, this.vendor});

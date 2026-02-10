@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cal_prop/main.dart';
 import 'package:cal_prop/models/job.dart';
@@ -8,25 +9,17 @@ import 'package:cal_prop/models/material_item.dart';
 import 'package:cal_prop/widgets/job_card.dart';
 
 void main() {
-  group('VoiceTimesheetApp', () {
-    testWidgets('App renders job list screen', (WidgetTester tester) async {
-      await tester.pumpWidget(const VoiceTimesheetApp());
+  group('TechLogApp', () {
+    testWidgets('App renders dashboard screen', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: TechLogApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-      // Verify the app bar title
-      expect(find.text('My Jobs'), findsOneWidget);
-      expect(find.text('Today'), findsOneWidget);
-    });
-
-    testWidgets('Job list displays mock jobs', (WidgetTester tester) async {
-      await tester.pumpWidget(const VoiceTimesheetApp());
-
-      // Verify mock job data is displayed
-      expect(find.text('92560'), findsOneWidget);
-      expect(find.text('Garbage Disposal Not Working'), findsOneWidget);
-      expect(find.text('1847 Elm St, Unit 4'), findsOneWidget);
-
-      expect(find.text('92561'), findsOneWidget);
-      expect(find.text('Leaky Faucet in Kitchen'), findsOneWidget);
+      // Verify the dashboard shows greeting
+      expect(find.textContaining('Good'), findsOneWidget);
     });
   });
 

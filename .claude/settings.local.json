@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init:*)",
+      "Bash(git checkout:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat\\(voice-timesheet\\): implement voice-first timesheet POC\n\nImplement all three user stories for the voice timesheet POC:\n\nStory 1 - View Assigned Jobs:\n- Job list screen with card-based layout\n- Mock data with 4 sample maintenance jobs\n- Green checkmark indicator for completed jobs\n\nStory 2 - Voice Input with Prompt Guidance:\n- Voice input screen with job context display\n- Prompt reminders box and example phrase\n- 64px+ microphone button with pulsing animation\n- Live transcription display\n- Manual text input fallback for unsupported browsers\n\nStory 3 - Preview and Edit Parsed Result:\n- Preview/edit screen with editable fields\n- Work description, hours, and materials editing\n- Material add/edit/delete functionality\n- Validation \\(required description and hours\\)\n- Success toast on submit\n\nAdditional:\n- Data models \\(Job, ParsedTimesheet, MaterialItem\\)\n- LLM service with rule-based parser for POC\n- Speech service with Web Speech API support\n- In-memory storage service\n- PWA manifest configuration\n- 21 passing tests\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(flutter pub run build_runner build:*)"
+    ]
+  }
+}

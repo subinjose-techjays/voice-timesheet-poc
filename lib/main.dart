@@ -1,54 +1,32 @@
 import 'package:flutter/material.dart';
-import 'screens/job_list_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'services/hive_storage_service.dart';
+import 'theme/app_theme.dart';
+import 'screens/dashboard_screen.dart';
 
-void main() {
-  runApp(const VoiceTimesheetApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Hive storage
+  await HiveStorageService.instance.initialize();
+
+  runApp(
+    const ProviderScope(
+      child: TechLogApp(),
+    ),
+  );
 }
 
-class VoiceTimesheetApp extends StatelessWidget {
-  const VoiceTimesheetApp({super.key});
+class TechLogApp extends StatelessWidget {
+  const TechLogApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Voice Timesheet',
+      title: 'TechLog',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1976D2),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
-        cardTheme: CardThemeData(
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-      ),
-      home: const JobListScreen(),
+      theme: AppTheme.lightTheme,
+      home: const DashboardScreen(),
     );
   }
 }

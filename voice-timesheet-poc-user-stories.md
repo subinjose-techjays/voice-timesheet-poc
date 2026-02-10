@@ -1,0 +1,336 @@
+# Voice-First Timesheet POC
+
+## Overview
+
+**Goal:** Replace paper timesheets with a voice-first mobile app that allows maintenance technicians to complete job reports by speaking naturally.
+
+**Target Platform:** Progressive Web App (PWA)
+
+**Core Flow:**
+1. View list of assigned jobs
+2. Select a job → Speak to describe work (with prompt reminders)
+3. LLM parses voice into structured fields → Preview and edit → Submit
+
+---
+
+## User Stories
+
+### Story 1: View Assigned Jobs
+
+**As a** maintenance technician  
+**I want to** see all jobs assigned to me today  
+**So that** I can pick one to complete
+
+#### Acceptance Criteria
+
+- [ ] Display list of jobs showing:
+  - Service Order number
+  - Issue title/summary
+  - Property address and unit number
+- [ ] Jobs are visually distinct (card-based layout)
+- [ ] Tapping a job navigates to the voice input screen
+- [ ] Completed jobs show a green checkmark indicator
+- [ ] Mock data: 3-4 realistic property maintenance jobs hardcoded
+
+#### Sample Mock Data
+
+| SO# | Issue | Address |
+|-----|-------|---------|
+| 92560 | Garbage Disposal Not Working | 1847 Elm St, Unit 4 |
+| 92561 | Leaky Faucet in Kitchen | 2301 Oak Ave, Unit 12 |
+| 92562 | Front Door Won't Lock | 445 Pine Rd, Unit 8 |
+| 92563 | Toilet Running Constantly | 892 Maple Dr, Unit 2 |
+
+---
+
+### Story 2: Voice Input with Prompt Guidance
+
+**As a** maintenance technician  
+**I want to** be reminded what information to include when I speak  
+**So that** I don't forget to mention hours or materials
+
+#### Acceptance Criteria
+
+- [ ] Display job context at top of screen:
+  - Service Order number
+  - Issue title
+  - Property address
+- [ ] Show prompt box with reminders:
+  - "What you did"
+  - "How long it took"
+  - "Any parts or materials purchased"
+- [ ] Show example phrase:
+  - *"Replaced the garbage disposal, took about 2 hours, bought a new Insinkerator at Home Depot for 89 dollars"*
+- [ ] Large microphone button (minimum 64px tap target)
+- [ ] Tap microphone to start recording
+- [ ] Visual indicator when recording is active (pulsing animation, color change)
+- [ ] Live transcription displayed as user speaks
+- [ ] Tap microphone again to stop recording
+- [ ] Auto-stop after 3 seconds of silence (nice-to-have)
+- [ ] After recording stops, automatically navigate to preview screen
+- [ ] Back button returns to job list without saving
+
+---
+
+### Story 3: Preview and Edit Parsed Result
+
+**As a** maintenance technician  
+**I want to** see the parsed details and correct any mistakes  
+**So that** the final submission is accurate
+
+#### Acceptance Criteria
+
+- [ ] Display job context at top (SO#, issue, address)
+- [ ] Show parsed fields:
+  - **Work Performed** (multi-line text)
+  - **Hours** (number)
+  - **Materials** (list with item name, cost, vendor)
+- [ ] All fields are editable:
+  - Tap text field to edit description
+  - Tap hours field to change number
+  - Tap material to edit or delete
+- [ ] "Re-record" button returns to voice input screen
+- [ ] "Submit" button:
+  - Saves the completed job to local storage
+  - Shows success confirmation (toast or modal)
+  - Returns to job list
+  - Job now displays as completed
+- [ ] Validation: Cannot submit if description is empty
+- [ ] Validation: Cannot submit if hours is empty or zero
+
+#### Parsed Fields Structure
+
+```json
+{
+  "work_description": "string",
+  "hours": "number or null",
+  "materials": [
+    {
+      "item": "string",
+      "cost": "number or null",
+      "vendor": "string or null"
+    }
+  ]
+}
+```
+
+---
+
+## LLM Parsing Specification
+
+### Input
+
+Raw transcription text from speech-to-text.
+
+### Prompt
+
+```
+You are a property maintenance assistant. Parse this technician's 
+spoken job description into structured fields.
+
+Extract:
+1. work_description: What was done (clean, professional sentences)
+2. hours: Time spent (number only, e.g., 2 or 1.5)
+3. materials: List of parts/materials with costs if mentioned
+
+Rules:
+- Remove filler words (uh, um, like, you know)
+- Expand common abbreviations:
+  - GD = garbage disposal
+  - P-trap = P-trap (keep as-is, it's correct)
+  - WH = water heater
+  - AC = air conditioning
+  - GFCI = GFCI outlet
+- Structure description into clear, professional sentences
+- If hours not mentioned, return null
+- If no materials mentioned, return empty array
+- If cost not mentioned for a material, return null for cost
+
+Return JSON only, no explanation:
+{
+  "work_description": "string",
+  "hours": number or null,
+  "materials": [
+    {"item": "string", "cost": number or null, "vendor": "string or null"}
+  ]
+}
+
+Transcription:
+"{raw_text}"
+```
+
+### Example Input/Output
+
+**Input:**
+```
+"uh replaced the garbage disposal checked the P-trap it was clogged 
+cleaned it out took about two hours bought a new Insinkerator at 
+Home Depot for 89 dollars"
+```
+
+**Output:**
+```json
+{
+  "work_description": "Replaced garbage disposal. Checked P-trap — was clogged. Cleaned it out.",
+  "hours": 2,
+  "materials": [
+    {
+      "item": "Insinkerator garbage disposal",
+      "cost": 89,
+      "vendor": "Home Depot"
+    }
+  ]
+}
+```
+
+---
+
+## Technical Notes
+
+### Speech-to-Text
+
+- Use Web Speech API (browser built-in) for POC
+- Fallback message if browser doesn't support
+- Request microphone permission on first use
+
+### Storage
+
+- Use localStorage for POC (no backend)
+- Store completed jobs with timestamp
+
+### PWA Requirements
+
+- Installable on home screen
+- Works offline for viewing jobs (nice-to-have)
+- Mobile-first responsive design
+
+---
+
+## Out of Scope (Future)
+
+- Real RMO integration
+- QuickBooks sync
+- Receipt photo capture and OCR
+- GPS location tracking
+- Offline voice recording with later sync
+- Multi-day job history
+- User authentication
+
+---
+
+## Screen Wireframes
+
+### Screen 1: Job List
+
+```
+┌─────────────────────────────────────┐
+│  My Jobs                      Today │
+├─────────────────────────────────────┤
+│                                     │
+│  ┌─────────────────────────────────┐│
+│  │ 🔵 92560                        ││
+│  │ Garbage Disposal Not Working    ││
+│  │ 1847 Elm St, Unit 4             ││
+│  └─────────────────────────────────┘│
+│                                     │
+│  ┌─────────────────────────────────┐│
+│  │ 🔵 92561                        ││
+│  │ Leaky Faucet in Kitchen         ││
+│  │ 2301 Oak Ave, Unit 12           ││
+│  └─────────────────────────────────┘│
+│                                     │
+│  ┌─────────────────────────────────┐│
+│  │ 🔵 92562                        ││
+│  │ Front Door Won't Lock           ││
+│  │ 445 Pine Rd, Unit 8             ││
+│  └─────────────────────────────────┘│
+│                                     │
+└─────────────────────────────────────┘
+```
+
+### Screen 2: Voice Input
+
+```
+┌─────────────────────────────────────┐
+│  ← Back                             │
+├─────────────────────────────────────┤
+│                                     │
+│  92560 - Garbage Disposal           │
+│  1847 Elm St, Unit 4                │
+│                                     │
+├─────────────────────────────────────┤
+│                                     │
+│       Tap and describe your work    │
+│                                     │
+│             ┌───────┐               │
+│             │       │               │
+│             │  🎤   │               │
+│             │       │               │
+│             └───────┘               │
+│           Tap to speak              │
+│                                     │
+│  ┌─────────────────────────────────┐│
+│  │  💡 Remember to mention:        ││
+│  │                                 ││
+│  │  • What you did                 ││
+│  │  • How long it took             ││
+│  │  • Any parts or materials       ││
+│  └─────────────────────────────────┘│
+│                                     │
+│  Example: "Replaced the garbage     │
+│  disposal, took about 2 hours,      │
+│  bought a new Insinkerator at       │
+│  Home Depot for 89 dollars"         │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+### Screen 3: Preview & Edit
+
+```
+┌─────────────────────────────────────┐
+│  ← Back                             │
+├─────────────────────────────────────┤
+│                                     │
+│  92560 - Garbage Disposal           │
+│  1847 Elm St, Unit 4                │
+│                                     │
+├─────────────────────────────────────┤
+│                                     │
+│  Work Performed                     │
+│  ┌─────────────────────────────────┐│
+│  │ Replaced garbage disposal.      ││
+│  │ Checked P-trap — was clogged.   ││
+│  │ Cleaned and tested.             ││
+│  └─────────────────────────────────┘│
+│                                     │
+│  Hours                              │
+│  ┌─────────────────────────────────┐│
+│  │ 2                               ││
+│  └─────────────────────────────────┘│
+│                                     │
+│  Materials                          │
+│  ┌─────────────────────────────────┐│
+│  │ Insinkerator disposal - $89.00  ││
+│  │ (Home Depot)                    ││
+│  └─────────────────────────────────┘│
+│                                     │
+│  ┌─────────────────────────────────┐│
+│  │  🎤  Re-record                  ││
+│  └─────────────────────────────────┘│
+│                                     │
+│  ┌─────────────────────────────────┐│
+│  │        ✓  Submit                ││
+│  └─────────────────────────────────┘│
+│                                     │
+└─────────────────────────────────────┘
+```
+
+---
+
+## Success Metrics (for Demo)
+
+1. Technician can complete a job entry in under 60 seconds
+2. Voice transcription is accurate enough to require minimal edits
+3. LLM correctly parses hours and materials 90%+ of the time
+4. App feels faster and easier than paper to a first-time user

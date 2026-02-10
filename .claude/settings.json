@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "defaultMode": "plan",
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(flutter pub get)",
+      "Bash(flutter run:*)",
+      "Bash(flutter test:*)",
+      "Bash(flutter analyze)",
+      "Bash(flutter build:*)",
+      "Bash(dart format:*)",
+      "Bash(gh:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Bash(curl:*)",
+      "Bash(wget:*)"
+    ]
+  }
+}
